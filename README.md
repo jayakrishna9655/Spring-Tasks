@@ -11,6 +11,7 @@ A RESTful backend service built with **Spring Boot**, **Spring Data JPA**, and *
 - **Get Product By ID**: Fetch product details by its unique identifier.
 - **Update Product**: Update product name, price, and quantity by ID with `200 OK` or `404 Not Found`.
 - **Delete Product**: Remove product by ID with `204 No Content` or `404 Not Found`.
+- **Search, Pagination & Sorting**: Case-insensitive product search by name with configurable `page`, `size`, `sortBy`, and `direction` using Spring Data JPA `Page` and `Pageable`.
 - **Input Validation**: Field-level validation constraints (`@NotBlank`, `@Positive`, `@Min`) on product properties.
 - **Centralized Exception Handling**: Global exception handling via `@RestControllerAdvice` returning clean `404 Not Found` responses.
 - **Database Persistence**: Automatic schema management and relational persistence using JPA/Hibernate with MySQL.
@@ -34,7 +35,7 @@ productManagement/
 │   ├── main/
 │   │   ├── java/com/jai/productManagement/
 │   │   │   ├── Controller/      # REST API Controllers (productController.java, GlobalExceptionHandler.java)
-│   │   │   ├── Entity/          # JPA Entity definitions (productEntity.java)
+│   │   │   ├── Entity/          # JPA Entities & response models (productEntity.java, ProductPageResponse.java)
 │   │   │   ├── Repository/      # Spring Data JPA Repositories (productRepository.java)
 │   │   │   ├── Service/         # Business logic layer (productService.java)
 │   │   │   └── ProductManagementApplication.java # Spring Boot Main Class
@@ -95,6 +96,7 @@ The server will start at `http://localhost:8080`.
 | `GET` | `/api/products/{ID}` | Retrieve a product by ID |
 | `PUT` | `/api/products/{ID}` | Update a product by ID (200 OK / 404 Not Found) |
 | `DELETE` | `/api/products/{ID}` | Delete a product by ID (204 No Content / 404 Not Found) |
+| `GET` | `/api/products/search` | Search products by name with pagination and sorting |
 
 ---
 
@@ -168,6 +170,41 @@ The server will start at `http://localhost:8080`.
 #### 5. Delete Product (`DELETE /api/products/1`)
 **Response (`204 No Content`):**
 *(Empty body on successful deletion. Returns `404 Not Found` if the product ID does not exist)*
+
+#### 6. Search Products with Pagination & Sorting (`GET /api/products/search`)
+**Query Parameters:**
+| Parameter | Default | Description |
+|---|---|---|
+| `name` | `""` | Case-insensitive partial product name filter |
+| `page` | `0` | Zero-based page index (`>= 0`) |
+| `size` | `10` | Page size (`1` to `100`) |
+| `sortBy` | `id` | Sort field (`id`, `name`, `price`, `quantity`; other values default to `id`) |
+| `direction` | `asc` | Sort direction (`asc` or `desc`) |
+
+**Example Requests:**
+- `GET /api/products/search?name=laptop`
+- `GET /api/products/search?page=0&size=5`
+- `GET /api/products/search?sortBy=price&direction=desc`
+- `GET /api/products/search?name=laptop&page=0&size=5&sortBy=price&direction=asc`
+
+**Response (`200 OK`):**
+```json
+{
+  "content": [
+    {
+      "id": 1,
+      "name": "Dell Laptop",
+      "price": 55000.0,
+      "quantity": 10
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 5,
+  "totalElements": 12,
+  "totalPages": 3,
+  "last": false
+}
+```
 
 ---
 
