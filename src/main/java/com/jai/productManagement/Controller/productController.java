@@ -18,7 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.jai.productManagement.Entity.ProductPageResponse;
 import com.jai.productManagement.Entity.productEntity;
+import com.jai.productManagement.ExceptionHandler.ProductNotFoundException;
 import com.jai.productManagement.Service.productService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api")
@@ -33,7 +36,7 @@ public class productController {
 	}
 	
 	@PostMapping("/products")
-	public productEntity saveProducts(@RequestBody productEntity proEntity) {
+	public productEntity saveProducts(@Valid @RequestBody productEntity proEntity) {
 		
 		return service.saveProducts(proEntity);
 		
@@ -56,12 +59,12 @@ public class productController {
 	}
 	
 	@PutMapping("/products/{ID}")
-	public ResponseEntity<productEntity> updateProductsById(@PathVariable("ID") Long id,@RequestBody productEntity proEntity){
+	public ResponseEntity<productEntity> updateProductsById(@PathVariable("ID") Long id,@Valid @RequestBody productEntity proEntity){
 		
 		productEntity updated = service.updateProductsById(id,proEntity);
 		
 		if(updated ==null) {
-			throw new RuntimeException("Update not done ,kinkly contact jai") ;
+			throw new ProductNotFoundException("Product not found with id: " + id);		
 		}
 		return ResponseEntity.ok(updated);
 		

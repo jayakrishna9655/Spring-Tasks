@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 
 import com.jai.productManagement.Entity.ProductPageResponse;
 import com.jai.productManagement.Entity.productEntity;
+import com.jai.productManagement.ExceptionHandler.ProductNotFoundException;
 import com.jai.productManagement.Repository.productRepository;
 import java.util.Set;
 import org.springframework.data.domain.Page;
@@ -32,7 +33,7 @@ public class productService {
 	}
 
 	public productEntity getProductsById(Long id) {
-		return  repo.findById(id).orElseThrow(() -> new RuntimeException("product not with id: "+id));
+		return  repo.findById(id).orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
 	}
 
 	public Boolean deleteProductsById(Long id) {

@@ -18,6 +18,7 @@ public class productEntity {
 	}
 
 	public void setId(Long id) {
+		
 		this.id = id;
 	}
 
