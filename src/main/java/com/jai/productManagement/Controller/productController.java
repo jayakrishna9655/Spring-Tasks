@@ -5,6 +5,7 @@ import java.util.List;
 import javax.management.RuntimeErrorException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.jai.productManagement.Entity.ProductPageResponse;
 import com.jai.productManagement.Entity.productEntity;
 import com.jai.productManagement.ExceptionHandler.ProductNotFoundException;
+import com.jai.productManagement.Repository.productRepository;
 import com.jai.productManagement.Service.productService;
+import com.jai.productManagement.dto.ProductRequestDTO;
+import com.jai.productManagement.dto.ProductResponseDTO;
 
 import jakarta.validation.Valid;
 
@@ -36,38 +40,25 @@ public class productController {
 	}
 	
 	@PostMapping("/products")
-	public productEntity saveProducts(@Valid @RequestBody productEntity proEntity) {
+	public ResponseEntity<ProductResponseDTO> saveProducts(@Valid @RequestBody ProductRequestDTO proEntity) {
 		
-		return service.saveProducts(proEntity);
+		return ResponseEntity.status(HttpStatus.CREATED).body(service.saveProducts(proEntity));
 		
 	}
 	
 	@GetMapping("/products")
-	public List<productEntity> getAllProducts() {
+	public List<ProductResponseDTO> getAllProducts() {
 		return service.getAllProducts();
 	}
 	
 	@GetMapping("/products/{ID}")
-	public ResponseEntity<productEntity> getProductsById(@PathVariable("ID") Long id) {
-		productEntity updated= service.getProductsById(id);
-		if(updated !=null) {
-			return ResponseEntity.ok(updated);
-		}
-		else {
-			return ResponseEntity.notFound().build();
-		}
+	public ResponseEntity<ProductResponseDTO> getProductsById(@PathVariable("ID") Long id) {
+			return ResponseEntity.ok(service.getProductsById(id));
 	}
 	
 	@PutMapping("/products/{ID}")
-	public ResponseEntity<productEntity> updateProductsById(@PathVariable("ID") Long id,@Valid @RequestBody productEntity proEntity){
-		
-		productEntity updated = service.updateProductsById(id,proEntity);
-		
-		if(updated ==null) {
-			throw new ProductNotFoundException("Product not found with id: " + id);		
-		}
-		return ResponseEntity.ok(updated);
-		
+	public ResponseEntity<ProductResponseDTO> updateProductsById(@PathVariable("ID") Long id,@Valid @RequestBody ProductRequestDTO proEntity){
+		return ResponseEntity.ok(service.updateProductsById(id,proEntity));
 	}
 	
 	@DeleteMapping("/products/{ID}")

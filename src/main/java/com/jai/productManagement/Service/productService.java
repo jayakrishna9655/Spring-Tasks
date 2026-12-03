@@ -7,6 +7,9 @@ import com.jai.productManagement.Entity.ProductPageResponse;
 import com.jai.productManagement.Entity.productEntity;
 import com.jai.productManagement.ExceptionHandler.ProductNotFoundException;
 import com.jai.productManagement.Repository.productRepository;
+import com.jai.productManagement.dto.ProductRequestDTO;
+import com.jai.productManagement.dto.ProductResponseDTO;
+
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,17 +26,32 @@ public class productService {
 		this.repo=repo;
 	}
 	
-	public productEntity saveProducts(productEntity proEntity) {
-		
-		return repo.save(proEntity);
+	private ProductResponseDTO toResponseDTO(productEntity entity) {
+	    return new ProductResponseDTO(
+	            entity.getId(),
+	            entity.getName(),
+	            entity.getPrice(),
+	            entity.getQuantity()
+	    );
+	}
+	
+	public ProductResponseDTO saveProducts(ProductRequestDTO request) {
+	    productEntity entity = new productEntity();
+	    entity.setName(request.getName());
+	    entity.setPrice(request.getPrice());
+	    entity.setQuantity(request.getQuantity());
+
+	    productEntity saved = repo.save(entity);
+	    return toResponseDTO(saved);
 	}
 
-	public List<productEntity> getAllProducts() {
-		return repo.findAll();
+	public List<ProductResponseDTO> getAllProducts() {
+		return repo.findAll().stream().map(this::toResponseDTO).toList();
 	}
 
-	public productEntity getProductsById(Long id) {
-		return  repo.findById(id).orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
+	public ProductResponseDTO getProductsById(Long id) {
+		 productEntity entity =  repo.findById(id).orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
+		 return toResponseDTO(entity);
 	}
 
 	public Boolean deleteProductsById(Long id) {
@@ -45,15 +63,14 @@ public class productService {
 		 
 	}
 
-	public productEntity updateProductsById(Long id, productEntity newDetails) {
+	public ProductResponseDTO updateProductsById(Long id, ProductRequestDTO newDetails) {
 		
-		return repo.findById(id).map( olddata ->{
-				olddata.setName(newDetails.getName());
-				olddata.setPrice(newDetails.getPrice());
-				olddata.setQuantity(newDetails.getQuantity());
-				return repo.save(olddata);
-		}).orElse(null);	
-		
+		productEntity olddata= repo.findById(id).orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
+		olddata.setName(newDetails.getName());
+	    olddata.setPrice(newDetails.getPrice());
+	    olddata.setQuantity(newDetails.getQuantity());
+
+	    return toResponseDTO(repo.save(olddata)); 
 	}
 	
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("id", "name", "price", "quantity");
@@ -75,8 +92,13 @@ public class productService {
 
         Page<productEntity> result = repo.searchByName(keyword, pageable);
 
+        List<ProductResponseDTO> items = result.getContent()
+                .stream()
+                .map(this::toResponseDTO)
+                .toList();
+
         return new ProductPageResponse(
-                result.getContent(),
+                items,
                 result.getNumber(),
                 result.getSize(),
                 result.getTotalElements(),
